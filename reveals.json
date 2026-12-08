@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "pred_date": "2026-11-04",
+      "sha256": "1262a08f24e260b1dc03496bb2be84389f4e1df336b0a8f0246d6e36fe3c107f",
+      "embargo_end_session": "2026-11-27",
+      "revealed_at_utc": "2026-12-08T17:48:35+00:00"
+    }
+  ]
+}

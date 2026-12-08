@@ -32,6 +32,7 @@ later, so gaps stay visible instead of being filled in after the outcome is know
 | `ledger.json` | one entry per sealed day: the date, the number of predictions, the fingerprint, when it was sealed, and the earliest planned publication date |
 | `proofs/` | one OpenTimestamps proof per sealed day, tying its fingerprint to a Bitcoin block |
 | `revealed/` | the sealed prediction files themselves, each published only after its outcome is known |
+| `reveals.json` | one record per published file: the date, its fingerprint, the trading session that ended its waiting period, and when it was published |
 | `missed.json` | trading days on which no predictions were sealed in time (reason: "not committed in time"); never removed, never filled in later |
 | `test-stamp/` | a single stamp of a meaningless random file, made to test the timestamping set-up; not a prediction |
 
@@ -89,6 +90,21 @@ the contents and checking guesses against the hash.
 | `reason` | `not committed in time` |
 
 `missed.json` only grows. A day listed there can never appear in `ledger.json`.
+
+## `reveals.json` fields
+
+A day is revealed once the 12th NEPSE session after `pred_date` has closed and every prediction in its file
+has a final outcome (settled, or unsettleable because the stock did not trade). The file in `revealed/` is
+the exact sealed file, byte for byte.
+
+| field | meaning |
+|---|---|
+| `pred_date` | the revealed day |
+| `sha256` | SHA-256 of `revealed/<pred_date>.csv`; equals that day's `commitment` in `ledger.json` |
+| `embargo_end_session` | the 12th NEPSE session after `pred_date` |
+| `revealed_at_utc` | when the file was published |
+
+`reveals.json` only grows, and a revealed file is never changed. `ledger.json` is never edited when a day is revealed.
 
 ## Canonical file format
 
