@@ -1,14 +1,52 @@
 # lily-ledger
 
-This is a public, timestamped record of a NEPSE stock-prediction model's daily outputs. It lets anyone check
-that the published track record was not edited after the fact.
+## About this project
+
+This repository is the public record of a statistical model that studies stocks listed on the Nepal Stock
+Exchange (NEPSE). It exists so that anyone can check the model's track record for themselves, without having
+to trust the person who runs it.
+
+**What the model does.** After each trading day, the model ranks the NEPSE-listed stocks it covers by the
+return it expects from each one over the next 10 trading days, compared with the market as a whole. It
+ranks stocks against each other; it does not forecast whether the market as a whole will rise or fall.
+
+**How each day is sealed.** Before the next trading session opens, that day's predictions are saved in one
+file and sealed. Only the file's fingerprint (its SHA-256 hash) is published here, and the fingerprint is
+timestamped on the Bitcoin blockchain with OpenTimestamps. The fingerprint reveals nothing about the
+predictions, but it changes completely if a single character of the file changes. So once a fingerprint is
+public, the predictions behind it can no longer be changed without anyone noticing.
+
+**When the predictions are published.** The sealed file is published only after the outcome is known, that
+is, after the 10-day holding period (plus a short buffer) has ended. Anyone can then compute its fingerprint
+and compare it with the one published here weeks earlier. Nothing in this repository is a live
+recommendation.
+
+**When the record starts.** The verified record started on **4 November 2026**. From that day on, every
+NEPSE trading day is either sealed in `ledger.json` or listed in `missed.json`. A missed day can never be added
+later, so gaps stay visible instead of being filled in after the outcome is known.
+
+**What is in this repository**
+
+| path | contents |
+|---|---|
+| `ledger.json` | one entry per sealed day: the date, the number of predictions, the fingerprint, when it was sealed, and the earliest planned publication date |
+| `proofs/` | one OpenTimestamps proof per sealed day, tying its fingerprint to a Bitcoin block |
+| `revealed/` | the sealed prediction files themselves, each published only after its outcome is known |
+| `missed.json` | trading days on which no predictions were sealed in time (reason: "not committed in time"); never removed, never filled in later |
+| `test-stamp/` | a single stamp of a meaningless random file, made to test the timestamping set-up; not a prediction |
+
+The rest of this page explains the technical details and how to check a day yourself.
 
 ## How it works
+
+NEPSE trades Monday to Friday, 11:00-15:00 Nepal time, except on public holidays.
 
 1. **Same evening.** After the model runs on a trading day, every prediction for that day goes into one
    **canonical file**, and the file's SHA-256 hash (the *commitment*) is added to `ledger.json`. The file is
    also stamped with **OpenTimestamps**, and the proof is saved as `proofs/<pred_date>.ots`. Both are pushed
-   here before the next NEPSE session opens (11:00 Nepal time).
+   here before the next session opens: 11:00 Nepal time on the next day NEPSE actually trades (the next
+   weekday, or the one after a public holiday). A day that misses this deadline is never committed; it is
+   listed in `missed.json` instead.
 2. **While the holding period runs** (10 trading days plus a buffer), the file itself stays private. Only its
    hash is public.
 3. **After the outcome is known**, the file is published in `revealed/<pred_date>.csv`. Anyone can hash it and
@@ -40,8 +78,17 @@ the contents and checking guesses against the hash.
 | `commitment` | SHA-256 of the canonical file, lowercase hex |
 | `committed_at_utc` | when the commitment was recorded (UTC) |
 | `model_version` | model version that produced the predictions |
-| `reveal_date` | earliest planned reveal date; the file is revealed only once every outcome has settled |
-| `late` | `true` if recorded after the next session had opened; such days never count as verified |
+| `reveal_date` | earliest planned reveal date: 12 weekdays (Monday-Friday, skipping announced holidays) after `pred_date`. The file is revealed only once 12 real sessions have passed and every outcome has settled, so the real date can be later. The 2026-11-04 entry was planned on the old Sunday-Thursday week (2026-11-22); its 12th session was 2026-11-27 |
+| `late` | always `false`: a day not committed before the next session opened is never added here; it goes to `missed.json` |
+
+## `missed.json` fields
+
+| field | meaning |
+|---|---|
+| `pred_date` | a NEPSE trading day, on or after the start of the record, for which no commitment was published before the next session opened |
+| `reason` | `not committed in time` |
+
+`missed.json` only grows. A day listed there can never appear in `ledger.json`.
 
 ## Canonical file format
 
