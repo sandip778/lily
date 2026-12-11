@@ -40,6 +40,16 @@
       "reveal_date": "2026-12-28",
       "late": false,
       "snapshot_id": "2026-12-10_163358"
+    },
+    {
+      "pred_date": "2026-12-11",
+      "n_predictions": 284,
+      "commitment": "cd184e767031038a3db1618f37c740ef369b441c86c5d708d8f6e35d8da0e1eb",
+      "committed_at_utc": "2026-12-11T11:34:05+00:00",
+      "model_version": "v2-t200-py313",
+      "reveal_date": "2026-12-29",
+      "late": false,
+      "snapshot_id": "2026-12-11_171905"
     }
   ]
 }
